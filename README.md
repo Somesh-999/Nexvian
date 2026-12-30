@@ -62,6 +62,7 @@ No build tools, no frameworks, no bundler.
 
 ## Project Structure
 
+'''text
 nexvian/
 │
 ├── public/                     # Frontend assets (served by Express)
@@ -77,7 +78,7 @@ nexvian/
 ├── .gitignore                  # Ignores node_modules/, .env, logs
 ├── README.md                   # Project docs
 └── LICENSE
-
+'''
 
 ## Getting Started
 
