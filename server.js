@@ -331,3 +331,13 @@ const SEED=[
   }
   app.listen(E.PORT||3000,()=>console.log('NEXVIAN on http://localhost:'+(E.PORT||3000)));
 })();
+
+// At the end of server.js
+module.exports = app;
+
+// Only listen when running locally, not on Vercel
+if (process.env.VERCEL !== '1') {
+  app.listen(process.env.PORT || 3000, () => {
+    console.log('NEXVIAN running locally');
+  });
+}
