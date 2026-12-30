@@ -62,22 +62,21 @@ No build tools, no frameworks, no bundler.
 
 ## Project Structure
 
-NEXVIAN/
+nexvian/
 │
-├── public/                        # Frontend (served by Express static)
-│   ├── index.html                 # App shell (header, palette, drawer, minicart, toast)
-│   ├── style.css                  # Obsidian Glass design system + dark/light themes
-│   ├── app.js                     # Hash router, views, cart/wishlist, filters, forms, COD checkout
-│   └── fx.js                      # Hero particle orb, scroll reveals, card tilt, progress bar
+├── public/                     # Frontend assets (served by Express)
+│   ├── index.html              # App shell: header, command palette, drawer, mini-cart, toast
+│   ├── style.css               # Obsidian Glass UI + dark/light theme + responsive layout
+│   ├── app.js                  # Hash router, product views, cart, wishlist, COD checkout, profile, admin
+│   └── fx.js                   # Hero particle orb, reveal animations, card tilt, scroll progress
 │
-├── server.js                      # Express API, MongoDB models, auth, COD order, admin, 50-product seed
-├── package.json                   # Dependencies & start script (node --env-file=.env server.js)
-├── package-lock.json              # Dependency lockfile
-├── .env.example                   # Example environment variables
-├── .env                           # Local environment config (not committed)
-├── .gitignore                     # Ignore node_modules, .env, logs
-├── README.md                      # Project documentation
-└── LICENSE                        # License file
+├── server.js                   # Express API, MongoDB models, JWT auth, COD orders, admin routes, 50-product seed
+├── package.json                # Scripts + dependencies
+├── package-lock.json           # Dependency lockfile
+├── .env.example                # Example environment variables (safe to commit)
+├── .gitignore                  # Ignores node_modules/, .env, logs
+├── README.md                   # Project docs
+└── LICENSE
 
 
 ## Getting Started
