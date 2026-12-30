@@ -62,23 +62,21 @@ No build tools, no frameworks, no bundler.
 
 ## Project Structure
 
-'''text
 nexvian/
 │
-├── public/                     # Frontend assets (served by Express)
-│   ├── index.html              # App shell: header, command palette, drawer, mini-cart, toast
-│   ├── style.css               # Obsidian Glass UI + dark/light theme + responsive layout
-│   ├── app.js                  # Hash router, product views, cart, wishlist, COD checkout, profile, admin
-│   └── fx.js                   # Hero particle orb, reveal animations, card tilt, scroll progress
+├── public/                     
+│   ├── index.html              
+│   ├── style.css               
+│   ├── app.js                  
+│   └── fx.js                   
 │
-├── server.js                   # Express API, MongoDB models, JWT auth, COD orders, admin routes, 50-product seed
-├── package.json                # Scripts + dependencies
-├── package-lock.json           # Dependency lockfile
-├── .env.example                # Example environment variables (safe to commit)
-├── .gitignore                  # Ignores node_modules/, .env, logs
-├── README.md                   # Project docs
+├── server.js                   
+├── package.json                
+├── package-lock.json           
+├── .env.example                
+├── .gitignore                  
+├── README.md                   
 └── LICENSE
-'''
 
 ## Getting Started
 
