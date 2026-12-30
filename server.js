@@ -319,25 +319,30 @@ const SEED=[
   ['Aroma Diffuser','Smart Home','Ultrasonic smart aroma diffuser with timer.',999,45,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80']
 ].map(([name,category,description,price,stock,image])=>({name,category,description,price,stock,image}));
 
-(async()=>{
+let ready = false;
+async function init() {
+  if (ready) return;
   await mongoose.connect(E.MONGO_URI);
-  if(E.ADMIN_EMAIL&&E.ADMIN_PASSWORD&&!await User.exists({email:E.ADMIN_EMAIL.toLowerCase()})){
-    await User.create({name:'Admin',email:E.ADMIN_EMAIL,password:await bcrypt.hash(E.ADMIN_PASSWORD,12),role:'admin'});
+  if (E.ADMIN_EMAIL && E.ADMIN_PASSWORD && !await User.exists({ email: E.ADMIN_EMAIL.toLowerCase() })) {
+    await User.create({ name: 'Admin', email: E.ADMIN_EMAIL, password: await bcrypt.hash(E.ADMIN_PASSWORD, 12), role: 'admin' });
   }
-    for(const p of SEED){
-    const existing=await Product.findOne({name:p.name});
-    if(!existing)await Product.create(p);
-    else await Product.updateOne({_id:existing._id},{$set:{image:p.image}});
+  for (const p of SEED) {
+    const existing = await Product.findOne({ name: p.name });
+    if (!existing) await Product.create(p);
+    else await Product.updateOne({ _id: existing._id }, { $set: { image: p.image } });
   }
-  app.listen(E.PORT||3000,()=>console.log('NEXVIAN on http://localhost:'+(E.PORT||3000)));
-})();
+  ready = true;
+}
 
-// At the end of server.js
-module.exports = app;
+// Vercel serverless handler
+module.exports = async (req, res) => {
+  await init();
+  return app(req, res);
+};
 
-// Only listen when running locally, not on Vercel
+// Local dev
 if (process.env.VERCEL !== '1') {
-  app.listen(process.env.PORT || 3000, () => {
-    console.log('NEXVIAN running locally');
+  init().then(() => {
+    app.listen(E.PORT || 3000, () => console.log('NEXVIAN on http://localhost:' + (E.PORT || 3000)));
   });
 }
