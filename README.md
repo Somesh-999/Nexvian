@@ -62,17 +62,22 @@ No build tools, no frameworks, no bundler.
 
 ## Project Structure
 
-nexvian/
-├── server.js # Express API, MongoDB models, seed data
-├── package.json
-├── .env.example
-├── README.md
-└── public/
-├── index.html # Shell: header, palette, drawer, mini-cart
-├── style.css # Design system + dark/light themes
-├── app.js # Router, views, state, actions, forms
-└── fx.js # Hero orb, reveal animations, tilt, scroll FX
-
+NEXVIAN/
+│
+├── public/                        # Frontend (served by Express static)
+│   ├── index.html                 # App shell (header, palette, drawer, minicart, toast)
+│   ├── style.css                  # Obsidian Glass design system + dark/light themes
+│   ├── app.js                     # Hash router, views, cart/wishlist, filters, forms, COD checkout
+│   └── fx.js                      # Hero particle orb, scroll reveals, card tilt, progress bar
+│
+├── server.js                      # Express API, MongoDB models, auth, COD order, admin, 50-product seed
+├── package.json                   # Dependencies & start script (node --env-file=.env server.js)
+├── package-lock.json              # Dependency lockfile
+├── .env.example                   # Example environment variables
+├── .env                           # Local environment config (not committed)
+├── .gitignore                     # Ignore node_modules, .env, logs
+├── README.md                      # Project documentation
+└── LICENSE                        # License file
 
 
 ## Getting Started
