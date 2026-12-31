@@ -1,8 +1,8 @@
-require('node:dns').setServers(['8.8.8.8','1.1.1.1']);
+if(!process.env.VERCEL)require('node:dns').setServers(['8.8.8.8','1.1.1.1']);
+const path=require('node:path');
 const express=require('express'),mongoose=require('mongoose'),bcrypt=require('bcryptjs'),jwt=require('jsonwebtoken'),crypto=require('crypto'),helmet=require('helmet'),limit=require('express-rate-limit');
 const E=process.env;
 if(E.DNS_SERVERS)require('node:dns').setServers(E.DNS_SERVERS.split(','));
-if(!E.JWT_SECRET||!E.MONGO_URI)throw new Error('Set MONGO_URI and JWT_SECRET in .env');
 
 const {Schema,model}=mongoose;
 
@@ -48,7 +48,16 @@ const Order=model('Order',new Schema({
 },{timestamps:true}));
 
 const app=express();
-app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,crossOriginOpenerPolicy:false}),express.json({limit:'5mb'}),express.static('public'));
+app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,crossOriginOpenerPolicy:false}),express.json({limit:'5mb'}),express.static(path.join(__dirname,'public')));
+app.set('trust proxy',1);
+
+let ready;
+app.use('/api',async(req,res,next)=>{
+  const missing=['MONGO_URI','JWT_SECRET'].filter(k=>!E[k]);
+  if(missing.length)return res.status(500).json({error:'Server is missing: '+missing.join(', ')});
+  try{await(ready||=setup());next();}
+  catch(e){ready=null;console.error(e);res.status(503).json({error:'Cannot reach the database. Check MONGO_URI and Atlas Network Access.'});}
+});
 app.use('/api/auth',limit({windowMs:9e5,limit:30}));
 
 const fail=(res,msg,code=400)=>res.status(code).json({error:msg});
@@ -105,23 +114,6 @@ async function razorpay(body){
   if(!r.ok)throw Object.assign(new Error('Payment gateway rejected the request. Check your Razorpay test keys.'),{status:502});
   return r.json();
 }
-app.post('/api/demo-checkout',auth,async(req,res)=>{
-  const items=[];
-  for(const i of [].concat(req.body.items||[])){
-    const p=await Product.findById(i.id),qty=Math.floor(+i.qty);
-    if(!p||!(qty>0)||p.stock<qty)return fail(res,`Not enough stock for ${p?.name||'an item'}`);
-    items.push({product:p._id,name:p.name,price:p.price,qty});
-  }
-  if(!items.length)return fail(res,'Your cart is empty');
-  const o=new Order({user:req.user._id,items,total:items.reduce((s,i)=>s+i.price*i.qty,0),address:req.body.address,status:'Paid'});
-  await o.validate();
-  for(const i of o.items){
-    const r=await Product.updateOne({_id:i.product,stock:{$gte:i.qty}},{$inc:{stock:-i.qty}});
-    if(!r.modifiedCount){o.status='Refund needed';}
-  }
-  await o.save();
-  res.json(o);
-});
 app.post('/api/order',auth,async(req,res)=>{
   const items=[];
   for(const i of [].concat(req.body.items||[])){
@@ -319,15 +311,14 @@ const SEED=[
   ['Aroma Diffuser','Smart Home','Ultrasonic smart aroma diffuser with timer.',999,45,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80']
 ].map(([name,category,description,price,stock,image])=>({name,category,description,price,stock,image}));
 
-(async()=>{
-  await mongoose.connect(E.MONGO_URI);
+async function setup(){
+  await mongoose.connect(E.MONGO_URI,{serverSelectionTimeoutMS:8000});
   if(E.ADMIN_EMAIL&&E.ADMIN_PASSWORD&&!await User.exists({email:E.ADMIN_EMAIL.toLowerCase()})){
     await User.create({name:'Admin',email:E.ADMIN_EMAIL,password:await bcrypt.hash(E.ADMIN_PASSWORD,12),role:'admin'});
   }
-    for(const p of SEED){
-    const existing=await Product.findOne({name:p.name});
-    if(!existing)await Product.create(p);
-    else await Product.updateOne({_id:existing._id},{$set:{image:p.image}});
-  }
-  app.listen(E.PORT||3000,()=>console.log('NEXVIAN on http://localhost:'+(E.PORT||3000)));
-})();
+  // one request; adds missing products and leaves your admin edits alone
+  await Product.bulkWrite(SEED.map(p=>({updateOne:{filter:{name:p.name},update:{$setOnInsert:p},upsert:true}})));
+}
+
+module.exports=app;
+if(require.main===module)app.listen(E.PORT||3000,()=>console.log('NEXVIAN on http://localhost:'+(E.PORT||3000)));
